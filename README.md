@@ -1,24 +1,45 @@
-# Simulación de consultas a modelos de IA
+# Optimal Assignment of Queries to different AI Models
 
-Este proyecto utiliza Arena para simular cómo se reparten las consultas de Matemáticas, Programación y Ciencias entre GPT-3.5, GPT-4 y Mix. El objetivo es estudiar cuándo se forman colas y qué ocurre si Mix puede atender dos consultas a la vez.
+Optimization final project- 3º iMAT 2026
 
-## Cómo ejecutarlo
+The goal is to assign queries to GPT-3.5, GPT-4 and Mixtral,
+minimizing total cost while meeting demand, capacity limits
+and minimum accuracy requirements.
 
-1. Abre `RouterLLM.doe` en Arena.
-2. En `Run → Setup`, configura 20 réplicas de 8 horas.
-3. Ejecuta cada escenario y guarda su Excel de resultados con un nombre distinto.
+## Notebooks
 
-## Escenarios
+- `01_explore_data.ipynb`: prepares the RouterBench data and
+  estimates costs and accuracy.
+- `02_optimization.ipynb`: solves the basic daily allocation problem.
+- `03_extended_optimization.ipynb`: adds fixed activation costs
+  and compares different scenarios.
+- `04_temporal_optimization.ipynb`: adds time slots, waiting
+  penalties and cost–quality analysis.
+- `05_policy_evaluation.ipynb`: evaluates the selected allocation
+  using held-out data and compares it with a simple baseline.
 
-| Escenario | Tiempo de Mix en segundos (mínimo, más probable, máximo) | Capacidad de Mix |
-|---|---|---|
-| Base | 0.5, 1, 1.5 | 1 |
-| Mix a 45 s | 22.5, 45, 67.5 | 1 |
-| Mix a 75 s | 37.5, 75, 112.5 | 1 |
-| Mix a 75 s con dos consultas simultáneas | 37.5, 75, 112.5 | 2 |
+## Data
 
-Introduce los tiempos en `Procesar Prog Mix` y `Procesar Cien Mix`. Para el último escenario, cambia también la capacidad de `Mix` a 2 en `Basic Process → Resource`.
+The original dataset is available at:
+https://huggingface.co/datasets/withmartian/routerbench
 
-## Qué comparar
+Notebook 01 requires `routerbench/routerbench_0shot.pkl`.
+The prepared data in `data/processed/` can be used to run
+the remaining notebooks directly.
 
-Compara la espera media en las colas de Mix y las consultas pendientes al terminar las 8 horas. Los dos últimos escenarios permiten ver cuánto mejora la espera al duplicar la capacidad de Mix.
+Costs and accuracy come from RouterBench. Demand, capacities,
+fixed costs and waiting penalties are assumptions of the case study.
+
+## How to run
+
+Install the required packages:
+
+    pip install pandas numpy matplotlib gurobipy jupyter
+
+A valid Gurobi license is required for the optimization notebooks.
+
+Open the notebooks and run their cells in order.
+
+## Authors
+
+Marta de Mingo Sanz and Telma Contreras Sáenz.

@@ -1,98 +1,85 @@
-# OptimizationFinalProject
-This project develops an optimization model to allocate user queries along different AI language models, minimizing total cost while meeting minimum quality requirements and capacity limits. Using public benchmark data, Python and Gurobi, it explores how to balance cost and response quality under different deman scenarios.
+# Optimal Assignment of Queries to AI Models
 
+Final project for the Optimization and Simulation course,
+3rd year iMAT, ICAI.
 
-**Course:** Optimization and Simulation · 3rd year iMAT, ICAI  
-**Status:** Project proposal; implementation and results are pending.
+## Objective
 
-## Motivation
+Assign 1,000 daily queries across GPT-3.5, GPT-4 and Mixtral,
+minimizing cost while meeting demand, model capacities and
+minimum expected accuracy for mathematics, programming and science.
 
-Language models differ in cost and accuracy across task categories. Using the same model for every query may therefore be inefficient. This project explores whether allocating queries across several models can reduce costs while maintaining a minimum expected accuracy in each category.
+The project includes fixed activation costs, time slots,
+waiting penalties, sensitivity analysis and cost–quality trade-offs.
+It optimizes the use of existing models; it does not train them.
 
-## Objective and scope
+## Notebooks
 
-The model will determine how many queries of each category should be assigned to each language model during a planning period. The initial scope includes three models and three task categories.
+Run the notebooks from the repository root:
 
-The objective is to minimize the total expected cost of serving all queries, subject to:
+1. `01_explore_data.ipynb`: prepares the data, separates estimation
+   and evaluation samples, and calculates costs and accuracy.
+2. `02_optimization.ipynb`: solves the basic daily allocation problem.
+3. `03_extended_optimization.ipynb`: adds fixed activation costs
+   and analyzes when activating a model is worthwhile.
+4. `04_temporal_optimization.ipynb`: adds time slots and waiting,
+   and analyzes capacity, delay penalties and quality requirements.
+5. `05_policy_evaluation.ipynb`: evaluates the fixed base policy
+   on held-out data and compares it with a simple allocation rule.
 
-- All demand in each category must be served, with each query assigned to one model.
-- Each model has a maximum capacity during the planning period.
-- Each category must meet its own minimum expected accuracy.
-- Assigned query counts must be nonnegative integers.
+## Data
 
-The project optimizes the use of existing models using published benchmark results. It does not train new language models.
+Source: https://huggingface.co/datasets/withmartian/routerbench
 
-## Mathematical formulation
+Notebook 01 requires the original file at:
 
-Let \(i\) index query categories and \(j\) index language models.
+    routerbench/routerbench_0shot.pkl
 
-| Symbol | Meaning |
-| --- | --- |
-| `d_i` | Number of queries demanded in category `i` |
-| `c_ij` | Estimated average cost per query of category `i` assigned to model `j` |
-| `a_ij` | Estimated accuracy of model `j` on category `i` |
-| `q_i` | Minimum required expected accuracy for category `i` |
-| `K_j` | Query capacity of model `j` during the planning period |
-| `x_ij` | Decision variable: number of queries of category `i` assigned to model `j` |
+Download this file from the dataset source if it is not available
+locally. Cloning this project does not automatically download it.
 
-Minimize total expected cost:
+The remaining notebooks use the prepared files in `data/processed/`:
 
-```text
-minimize  Σ_i Σ_j c_ij x_ij
-```
+- `model_parameters.csv`: estimated costs and accuracy for the
+  three selected models.
+- `estimation_samples.csv`: samples used to estimate parameters.
+- `evaluation_samples.csv`: held-out samples used for evaluation.
 
-Subject to:
+The other files document the split and data preparation.
 
-```text
-Σ_j x_ij = d_i                  for every category i
-Σ_i x_ij ≤ K_j                  for every model j
-Σ_j a_ij x_ij ≥ q_i d_i         for every category i
-x_ij ∈ {0, 1, 2, ...}          for every category i and model j
-```
+Costs and accuracy are estimated from RouterBench.
+Demand, capacities, accuracy requirements, fixed costs and delay
+penalties are assumptions of the case study.
 
-This is an integer linear optimization model. The quality constraint requires sufficient expected accuracy within each category, so strong performance in one category cannot compensate for poor performance in another.
+## Requirements
 
-## Data sources
+Install the required packages:
 
-- [RouterBench dataset](https://huggingface.co/datasets/withmartian/routerbench): planned source of model responses, performance scores, and estimated costs.
-- [RouteLLM research project, UC Berkeley](https://sky.cs.berkeley.edu/project/routellm/): reference for the broader topic of LLM routing.
+    python -m pip install pandas numpy matplotlib gurobipy jupyter
 
-We will select comparable models and tasks and prepare a CSV containing average costs and accuracy estimates for each category–model combination. Benchmark costs will be treated as benchmark values, rather than current provider prices.
+A valid Gurobi license is required for notebooks 02–04.
 
-Demand and capacity limits will be explicitly defined synthetic scenarios. The case study will therefore not claim to represent the actual operations of a specific company.
+Open Jupyter from the repository root, restart each notebook's
+kernel and run all cells in order. Save after execution.
 
-## Planned implementation
+## Main results
 
-The optimization model will be implemented in **Python** and solved using **Gurobi**.
+- The temporal base scenario serves all 1,000 queries, with no
+  unfinished queries at the end of the day.
+- Its estimated total cost is 0.398522 benchmark monetary units,
+  including activation and waiting penalties.
+- The demand peak causes 150 query-periods of waiting.
+- On held-out data, the base policy meets the three accuracy
+  thresholds and costs 19.09% less than the simple reference rule.
+  The reference rule provides higher accuracy.
+- In the saved quality sweep, the 3.5-percentage-point improvement
+  scenario reaches the 120-second time limit. It is excluded from
+  the optimal trade-off plot and is not classified as infeasible.
 
-1. Select models and compatible task categories from the benchmark.
-2. Separate data used to estimate model performance from data used to evaluate the allocation policy.
-3. Estimate average costs and accuracies and define demand, quality, and capacity scenarios.
-4. Formulate and solve the integer optimization model.
-5. Compare the resulting allocation with simple baseline policies, including using a single model when feasible.
-6. Analyze how the recommendations change across scenarios.
+Results apply to the stated assumptions. Sample accuracy does not
+guarantee future performance, and benchmark costs are not current
+provider prices.
 
-Execution instructions will be added when the implementation and data preparation workflow are available.
+## Authors
 
-## Planned analysis
-
-The analysis will examine total expected cost, expected accuracy by category, allocation across models, and capacity utilization. Sensitivity analysis will vary:
-
-- Demand volume and category mix.
-- Minimum accuracy requirements.
-- Available model capacities.
-- Average costs per query.
-
-We will also identify infeasible scenarios, such as cases where quality requirements or capacity constraints prevent all demand from being served.
-
-## Assumptions and limitations
-
-- Accuracy estimates describe expected performance; they do not guarantee that an individual answer will be correct.
-- Average costs simplify differences in query and response lengths.
-- Synthetic demand and capacities are scenario assumptions, not observed company data.
-- Evaluation answers will not be used in advance to decide which model receives a query.
-- The model produces aggregate allocations by category, rather than a learned routing decision for each individual prompt.
-
-## Expected outcome
-
-A recommended distribution of queries across models, supported by a comparison of costs and quality, sensitivity analysis, and a discussion of the model's limitations.
+Marta de Mingo Sanz and Telma Contreras Sáenz.

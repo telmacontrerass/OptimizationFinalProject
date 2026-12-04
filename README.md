@@ -80,6 +80,3 @@ Results apply to the stated assumptions. Sample accuracy does not
 guarantee future performance, and benchmark costs are not current
 provider prices.
 
-## Authors
-
-Marta de Mingo Sanz and Telma Contreras Sáenz.

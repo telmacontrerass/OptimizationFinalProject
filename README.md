@@ -1,82 +1,45 @@
-# Optimal Assignment of Queries to AI Models
+# Optimal Assignment of Queries to different AI Models
 
-Final project for the Optimization and Simulation course,
-3rd year iMAT, ICAI.
+Optimization final project- 3º iMAT 2026
 
-## Objective
-
-Assign 1,000 daily queries across GPT-3.5, GPT-4 and Mixtral,
-minimizing cost while meeting demand, model capacities and
-minimum expected accuracy for mathematics, programming and science.
-
-The project includes fixed activation costs, time slots,
-waiting penalties, sensitivity analysis and cost–quality trade-offs.
-It optimizes the use of existing models; it does not train them.
+The goal is to assign queries to GPT-3.5, GPT-4 and Mixtral,
+minimizing total cost while meeting demand, capacity limits
+and minimum accuracy requirements.
 
 ## Notebooks
 
-Run the notebooks from the repository root:
-
-1. `01_explore_data.ipynb`: prepares the data, separates estimation
-   and evaluation samples, and calculates costs and accuracy.
-2. `02_optimization.ipynb`: solves the basic daily allocation problem.
-3. `03_extended_optimization.ipynb`: adds fixed activation costs
-   and analyzes when activating a model is worthwhile.
-4. `04_temporal_optimization.ipynb`: adds time slots and waiting,
-   and analyzes capacity, delay penalties and quality requirements.
-5. `05_policy_evaluation.ipynb`: evaluates the fixed base policy
-   on held-out data and compares it with a simple allocation rule.
+- `01_explore_data.ipynb`: prepares the RouterBench data and
+  estimates costs and accuracy.
+- `02_optimization.ipynb`: solves the basic daily allocation problem.
+- `03_extended_optimization.ipynb`: adds fixed activation costs
+  and compares different scenarios.
+- `04_temporal_optimization.ipynb`: adds time slots, waiting
+  penalties and cost–quality analysis.
+- `05_policy_evaluation.ipynb`: evaluates the selected allocation
+  using held-out data and compares it with a simple baseline.
 
 ## Data
 
-Source: https://huggingface.co/datasets/withmartian/routerbench
+The original dataset is available at:
+https://huggingface.co/datasets/withmartian/routerbench
 
-Notebook 01 requires the original file at:
+Notebook 01 requires `routerbench/routerbench_0shot.pkl`.
+The prepared data in `data/processed/` can be used to run
+the remaining notebooks directly.
 
-    routerbench/routerbench_0shot.pkl
+Costs and accuracy come from RouterBench. Demand, capacities,
+fixed costs and waiting penalties are assumptions of the case study.
 
-Download this file from the dataset source if it is not available
-locally. Cloning this project does not automatically download it.
-
-The remaining notebooks use the prepared files in `data/processed/`:
-
-- `model_parameters.csv`: estimated costs and accuracy for the
-  three selected models.
-- `estimation_samples.csv`: samples used to estimate parameters.
-- `evaluation_samples.csv`: held-out samples used for evaluation.
-
-The other files document the split and data preparation.
-
-Costs and accuracy are estimated from RouterBench.
-Demand, capacities, accuracy requirements, fixed costs and delay
-penalties are assumptions of the case study.
-
-## Requirements
+## How to run
 
 Install the required packages:
 
-    python -m pip install pandas numpy matplotlib gurobipy jupyter
+    pip install pandas numpy matplotlib gurobipy jupyter
 
-A valid Gurobi license is required for notebooks 02–04.
+A valid Gurobi license is required for the optimization notebooks.
 
-Open Jupyter from the repository root, restart each notebook's
-kernel and run all cells in order. Save after execution.
+Open the notebooks and run their cells in order.
 
-## Main results
+## Authors
 
-- The temporal base scenario serves all 1,000 queries, with no
-  unfinished queries at the end of the day.
-- Its estimated total cost is 0.398522 benchmark monetary units,
-  including activation and waiting penalties.
-- The demand peak causes 150 query-periods of waiting.
-- On held-out data, the base policy meets the three accuracy
-  thresholds and costs 19.09% less than the simple reference rule.
-  The reference rule provides higher accuracy.
-- In the saved quality sweep, the 3.5-percentage-point improvement
-  scenario reaches the 120-second time limit. It is excluded from
-  the optimal trade-off plot and is not classified as infeasible.
-
-Results apply to the stated assumptions. Sample accuracy does not
-guarantee future performance, and benchmark costs are not current
-provider prices.
-
+Marta de Mingo Sanz and Telma Contreras Sáenz.
